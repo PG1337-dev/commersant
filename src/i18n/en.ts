@@ -114,7 +114,7 @@ export const en: Dictionary = {
   helpRowsGlobal: [
     { keys: '1 – 5', desc: 'Market / Bank / Assets / Club / Taxes' },
     { keys: 'Space', desc: 'Pause / Resume simulation' },
-    { keys: '- / +  or  [ / ]', desc: 'Decrease / Increase speed (⏸ 1x 2x 4x)' },
+    { keys: '- / +  or  [ / ]', desc: 'Decrease / Increase speed (⏸ 0.25x 0.5x 1x 2x 4x)' },
     { keys: 'T / M / L', desc: 'Cycle Theme / Mute Sound / Language (RU↔EN)' },
     { keys: 'F1  or  ? / H', desc: 'Toggle this keyboard reference' },
     { keys: 'Esc', desc: 'Close active dialog' },

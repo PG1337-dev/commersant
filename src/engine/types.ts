@@ -156,7 +156,7 @@ export interface ActiveEventModal {
   payload?: EventPayload;
 }
 
-export type GameSpeed = 0 | 1 | 2 | 4;
+export type GameSpeed = 0 | 0.25 | 0.5 | 1 | 2 | 4;
 
 export type ThemeId = 'dos' | 'green' | 'amber';
 

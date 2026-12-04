@@ -35,10 +35,12 @@ export type OpenDialog =
 export type MarketFilter = 'all' | AssetCategory;
 
 const FILTERS: MarketFilter[] = ['all', 'crypto', 'stock', 'commodity'];
-const SPEEDS: GameSpeed[] = [0, 1, 2, 4];
+const SPEEDS: GameSpeed[] = [0, 0.25, 0.5, 1, 2, 4];
 const THEMES: ThemeId[] = ['dos', 'green', 'amber'];
 
 const SPEED_MS: Record<Exclude<GameSpeed, 0>, number> = {
+  0.25: 8800,
+  0.5: 4400,
   1: 2200,
   2: 1050,
   4: 450,
@@ -58,9 +60,15 @@ export function useGameSession() {
   const dialogRef = useRef(dialog);
   const filterRef = useRef(filter);
   const selectedIdxRef = useRef(selectedIdx);
+  const lastNonZeroSpeedRef = useRef<Exclude<GameSpeed, 0>>(
+    state.speed === 0 ? 1 : state.speed
+  );
 
   useEffect(() => {
     stateRef.current = state;
+    if (state.speed !== 0) {
+      lastNonZeroSpeedRef.current = state.speed;
+    }
   }, [state]);
   useEffect(() => {
     dialogRef.current = dialog;
@@ -271,7 +279,7 @@ export function useGameSession() {
         case 'Space':
           e.preventDefault();
           mutate((draft) => {
-            draft.speed = draft.speed === 0 ? 1 : 0;
+            draft.speed = draft.speed === 0 ? lastNonZeroSpeedRef.current : 0;
           });
           break;
         case 'Equal':

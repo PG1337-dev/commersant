@@ -164,8 +164,15 @@ body,
 
 .top-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+
+.speed-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
 }
 
 /* Buttons */
@@ -642,17 +649,86 @@ body,
 }
 
 @media (max-width: 640px) {
+  .app-shell {
+    padding: 6px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+  .top-bar {
+    padding: 8px;
+    gap: 8px;
+  }
+  .brand-block {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .top-metrics {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .dos-btn {
+    min-height: 36px;
+    padding: 6px 8px;
+    touch-action: manipulation;
+  }
+  .dos-input {
+    font-size: 16px;
+    min-height: 38px;
+    flex: 1;
+  }
   .dos-panel-header {
     flex-wrap: wrap;
   }
   .filter-tabs {
     flex-wrap: wrap;
   }
+  .market-table th,
+  .market-table td {
+    padding: 8px 5px;
+  }
+  .col-pnl {
+    display: none;
+  }
+  .col-chart .sparkline-svg {
+    max-width: 64px !important;
+  }
+  .cursor-arrow {
+    display: none;
+  }
   .kv-grid {
     grid-template-columns: 1fr;
   }
+  .hotkey-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    padding: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .hotkey-btn {
+    min-width: 0;
+    min-height: 40px;
+    padding: 6px 4px;
+    font-size: 12px;
+    touch-action: manipulation;
+  }
+  .hotkey-key {
+    display: none;
+  }
   .modal-backdrop {
-    padding: 8px;
+    padding: 6px;
+    align-items: flex-end;
+  }
+  .modal-box {
+    max-height: 92dvh;
   }
   .modal-body {
     padding: 10px;
@@ -660,5 +736,13 @@ body,
   .item-row {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .help-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .help-desc {
+    text-align: left;
   }
 }

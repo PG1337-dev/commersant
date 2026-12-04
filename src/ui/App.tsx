@@ -117,22 +117,24 @@ export const App: React.FC = () => {
         </div>
 
         <div className="top-controls">
-          {([0, 1, 2, 4] as GameSpeed[]).map((spd) => (
-            <button
-              key={spd}
-              type="button"
-              className={`dos-btn ${state.speed === spd ? 'active' : ''}`}
-              aria-pressed={state.speed === spd}
-              onClick={() =>
-                mutate((draft) => {
-                  draft.speed = spd;
-                })
-              }
-              title={spd === 0 ? `${d.pause} (Space)` : `${d.speedTooltip} ${spd}x`}
-            >
-              {spd === 0 ? '⏸' : `${spd}x`}
-            </button>
-          ))}
+          <div className="speed-group">
+            {([0, 0.25, 0.5, 1, 2, 4] as GameSpeed[]).map((spd) => (
+              <button
+                key={spd}
+                type="button"
+                className={`dos-btn ${state.speed === spd ? 'active' : ''}`}
+                aria-pressed={state.speed === spd}
+                onClick={() =>
+                  mutate((draft) => {
+                    draft.speed = spd;
+                  })
+                }
+                title={spd === 0 ? `${d.pause} (Space)` : `${d.speedTooltip} ${spd}x`}
+              >
+                {spd === 0 ? '⏸' : `${spd}x`}
+              </button>
+            ))}
+          </div>
 
           <button
             type="button"

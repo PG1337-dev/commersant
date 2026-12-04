@@ -75,9 +75,9 @@ export const MarketTable: React.FC<MarketTableProps> = ({
               <th>{d.colAsset}</th>
               <th className="num-right">{d.colPrice}</th>
               <th className="num-right">{d.colDayDelta}</th>
-              <th>{d.colChart}</th>
-              <th className="num-right">{d.colOwned}</th>
-              <th className="num-right">{d.colPnl}</th>
+              <th className="col-chart">{d.colChart}</th>
+              <th className="num-right col-owned">{d.colOwned}</th>
+              <th className="num-right col-pnl">{d.colPnl}</th>
             </tr>
           </thead>
           <tbody>
@@ -128,17 +128,17 @@ export const MarketTable: React.FC<MarketTableProps> = ({
                     {deltaPct >= 0 ? '+' : ''}
                     {deltaPct.toFixed(1)}%
                   </td>
-                  <td>
+                  <td className="col-chart">
                     <Sparkline data={sparkData} width={110} height={26} />
                   </td>
-                  <td className="num-right">
+                  <td className="num-right col-owned">
                     {asset.quantity > 0 ? (
                       <span>{formatQty(asset.quantity)}</span>
                     ) : (
                       <span style={{ color: 'var(--text-dim)' }}>—</span>
                     )}
                   </td>
-                  <td className="num-right">
+                  <td className="num-right col-pnl">
                     {pnlPct !== null ? (
                       <span className={pnlPct >= 0 ? 'up' : 'down'}>
                         {pnlPct >= 0 ? '+' : ''}
