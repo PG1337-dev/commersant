@@ -2,177 +2,126 @@
 
 **[English](#english) | [Русский](#русский)**
 
-> A modern 202X reimagining of the cult 1991 MS-DOS economic simulator **«Коммерсантъ»** (Rada Ltd.) — rebuilt as a retro-terminal financial strategy game in React, TypeScript, and Vite.
-
-> **▶ Play Online / Играть онлайн (GitHub Pages):** **[https://pg1337-dev.github.io/commersant/](https://pg1337-dev.github.io/commersant/)**
+> **▶ Play Online / Играть онлайн:** **[https://pg1337-dev.github.io/commersant/](https://pg1337-dev.github.io/commersant/)**
 >
-> Works directly in your browser — no installation or backend required! / Работает прямо в браузере, установка не нужна!
+> Runs right in your browser (desktop & mobile) — no installation, no backend, progress auto-saves locally.
+> Работает прямо в браузере (ПК и телефон) — без установки, прогресс сохраняется автоматически.
 
 ---
 
 ## English
 
-### Overview
+### Why I Built This
 
-**KOMMERSANT 202X** pays tribute to the legendary 1991 MS-DOS game *Коммерсантъ* (Rada Ltd.), translating its unmistakable pseudo-graphical terminal atmosphere and high-stakes financial survival loop into the 2020s. Instead of trading 1990s commodities, you navigate crypto bull runs and winters, AI chip booms, macro shocks, bank credit lines, tax audits, private club insider tips, and lifestyle assets—all from a crisp retro terminal interface.
+If you ever spent hours in front of a glowing CRT monitor playing the legendary 1991 MS-DOS economic strategy **«Коммерсантъ»** (*Rada Ltd.*), you probably still remember the thrill of watching days tick by, juggling oil prices, bank loans, taxes, shady phone calls, and trying not to end up in court — or in the hospital without a roof over your head.
 
-### Live Demo
+I loved that game as a kid and wanted to bring its unmistakable DOS-terminal vibe into the 2020s. **KOMMERSANT 202X** keeps the spirit and dark humor of the original, while swapping 90s commodities for today's rollercoaster: **Bitcoin, Ethereum, memecoins, NVIDIA, Tesla, Apple, S&P 500, Brent Oil, and Gold** — complete with market cycles, insider clubs, exchange hacks, and satirical news.
 
-Play directly in your browser (no backend required, progress auto-saved to `localStorage`):
+### Play Now
 
-- **https://pg1337-dev.github.io/commersant/**
+👉 **[https://pg1337-dev.github.io/commersant/](https://pg1337-dev.github.io/commersant/)**
 
-### Key Features
+### What's Inside
 
-- **9 Tradable Assets across 3 Classes**
-  - **Crypto:** Bitcoin (`BTC`), Ethereum (`ETH`), DogeCoin (`MEME`)
-  - **Equities:** NVIDIA (`NVDA`), Tesla (`TSLA`), Apple (`AAPL`), S&P 500 (`SPY`) — with quarterly dividends on dividend-paying stocks
-  - **Commodities:** Brent Crude (`OIL`), Gold (`XAU`)
-- **Mixed Market Simulation Engine**
-  - Combines deterministic multi-phase market/crypto cycles, correlated stochastic returns (market beta & crypto beta), and event-driven shocks with real-time sparklines and price history.
-- **Full Banking System**
-  - Demand deposits (instant liquidity) and fixed-term deposits (higher yield, early-break penalty).
-  - Collateralized/credit-scored loans with due dates, overdue penalties, and **court-ordered asset liquidation** on default.
-- **Taxes, Property, Security & Insiders**
-  - Periodic tax assessments with deadlines, penalties, and temporary account freezes for non-payment.
-  - Real estate (rental income & prestige) and vehicles (status & hospital-risk mitigation).
-  - Hardware cold wallet protection against crypto hacks.
-  - Private Club insider tips and interactive random life/market events with branching choices.
-- **Authentic Retro Terminal UX**
-  - **Bilingual UI (RU / EN)** with instant hot-switching and persisted locale preference.
-  - **3 Retro Themes:** Classic DOS (`DOS`), Green Phosphor CRT (`CRT`), and Amber Monitor (`AMB`).
-  - **Keyboard Shortcuts:** `Space` (pause/resume), `1`–`5` (terminal sections: Market, Bank, Property, Club, Taxes), `1`–`9` (event choices), `Esc` (close modal).
-  - **Web Audio API Synth:** Zero-dependency retro sound cues for trades, events, alerts, and notifications (with mute toggle).
+- **9 Assets Across 3 Classes:** Crypto (`BTC`, `ETH`, `MEME`), Stocks (`NVDA`, `TSLA`, `AAPL`, `SPY` with quarterly dividends), and Commodities (`OIL`, `XAU` Gold as a crisis safe haven).
+- **Living Market Engine:** Macro & crypto cycles + correlated volatility + news shocks + 45-day SVG sparklines.
+- **Classic Kommersant Survival Loop:**
+  - **Bank:** Demand deposits with compounding interest, 90/180-day term deposits, and loans — default for 5 days and court bailiffs liquidate your assets.
+  - **Taxes:** Quarterly capital gains & property taxes with shifting rates, penalties, and account freezes.
+  - **Lifestyle & Security:** Real estate (rental income & protection from pneumonia), vehicles (unlocking the Private Club & VIP Lounge), and a hardware cold wallet to stop exchange hacks.
+  - **Satirical Events:** Billionaire tweets, gray-market BTC calls, sketchy AI-blockchain presales, surprise inheritances, and paid insider tips.
+- **Full DOS Keyboard Controls & Mobile Support:**
+  - Play entirely from the keyboard (`↑`/`↓` + `Enter`, `1`–`5`, `Space`, `-`/`+`, `F1` for full keymap — works on both EN and RU keyboard layouts!).
+  - **6 Speeds:** `⏸`, `0.25x`, `0.5x`, `1x`, `2x`, `4x` — take it slow while learning or crank it up.
+  - **3 Retro Themes (`DOS`, `CRT`, `AMB`)**, **RU / EN toggle**, **Web Audio retro beeps**, and a touch-friendly mobile layout.
 
-### Architecture
+### Tech Stack & Architecture
 
-The project keeps simulation logic completely decoupled from React rendering:
+Built with **React 19, TypeScript, Vite, and Vitest** — zero bloat, strict types, and a decoupled pure-TypeScript simulation core:
 
 ```text
 src/
-├── engine/          # Pure TypeScript simulation core (zero React/DOM dependencies)
-│   ├── constants.ts # Centralized game balance & economic parameters
-│   ├── types.ts     # Domain models & discriminated union event payloads
-│   ├── assets.ts    # 9 assets, properties, and vehicles configuration
-│   ├── market.ts    # Cycle + stochastic + event-driven price model
-│   ├── bank.ts      # Demand/term deposits, loans, and partial court liquidation
-│   ├── events.ts    # Random market/life events and choice resolution
-│   ├── simulation.ts# Day tick, trading (0.15% fee), taxes, property, cold wallet, insiders
-│   ├── utils.ts     # Net worth, ranks, modal queue, date & currency formatting
-│   └── engine.test.ts # Vitest unit test suite covering core mechanics & edge cases
-├── infra/
-│   ├── storage.ts   # Versioned localStorage persistence & save migration pipeline
-│   └── storage.test.ts
-├── i18n/            # Strongly typed RU/EN localization dictionaries
-│   ├── types.ts
-│   ├── ru.ts
-│   ├── en.ts
-│   ├── index.ts
-│   └── i18n.test.ts # Automated 200-day EN zero-Cyrillic regression test
-├── audio/
-│   └── retroSound.ts # Web Audio API retro synthesizer
-└── ui/              # React 19 terminal interface & CSS theme tokens
-    ├── App.tsx
-    ├── hooks/       # useGameSession (game loop, hotkeys, throttled autosave)
-    ├── components/  # MarketTable, PortfolioPanel, NewsFeed, Sparkline, Modal, modals
-    └── styles/
-        └── terminal.css
+├── engine/          # Pure TS simulation core (assets, market, bank, events, taxes, constants)
+├── infra/           # Versioned localStorage persistence & save migration pipeline
+├── i18n/            # Strongly typed RU/EN dictionaries + automated EN leak test
+├── audio/           # Zero-dependency Web Audio API retro synth
+└── ui/              # React 19 retro-terminal UI, useGameSession hook, Modal & sparklines
 ```
 
-### Local Development & Testing
+### Run Locally
 
-Requires **Node.js 20+** (Node 22 recommended).
+Requires **Node.js 20+** (Node 22 recommended):
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server with HMR
-npm run dev
-
-# Run Vitest unit test suite
-npm test
-
-# Type-check and build production bundle into ./dist
-npm run build
+npm run dev     # local dev server
+npm test        # Vitest suite (engine, storage migrations, i18n)
+npm run build   # strict type-check + production bundle
 ```
 
-### GitHub Pages Deployment
+### Contributing
 
-This repository includes an automated workflow at [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) that runs `npm ci`, `npm test`, and `npm run build`, then deploys `./dist` to GitHub Pages on every push to `main` (and supports manual triggers via `workflow_dispatch`).
+**Any contributions are very welcome!** Found a bug, spotted a balance loophole, want to add hilarious new random events, new assets, achievements, or polish the retro UI? Feel free to open an Issue or send a Pull Request — I'd love to build this further with fellow fans of classic DOS games.
 
-To enable it on GitHub:
-1. Open your repository **Settings → Pages**.
-2. Under **Build and deployment → Source**, select **GitHub Actions**.
-3. Push to `main` (or run the workflow manually from the **Actions** tab).
+### Support
+
+If this game made you smile or brought back warm memories of the old MS-DOS days, you can buy me a coffee ☕:
+
+👉 **[https://buymeacoffee.com/gpvspbn](https://buymeacoffee.com/gpvspbn)**
 
 ---
 
 ## Русский
 
-> **▶ Играть прямо в браузере:** **[https://pg1337-dev.github.io/commersant/](https://pg1337-dev.github.io/commersant/)**
->
-> Игра уже задеплоена на GitHub Pages и готова к запуску — ничего скачивать и устанавливать не нужно, прогресс автоматически сохраняется в `localStorage` браузера.
-
 ### О проекте
 
-**КОММЕРСАНТЪ 202X** — это современное переосмысление культового экономического симулятора **«Коммерсантъ»** (Rada Ltd., 1991, MS-DOS) в реалиях 2020-х годов. Игра сохраняет дух и эстетику псевдографического DOS-терминала, перенося азарт выживания на рынке в эпоху криптовалют, бума ИИ-чипов, глобальных макрошоков, банковских кредитов, налоговых проверок и закрытых инсайдерских клубов.
+Если в детстве ты залипал в легендарного **«Коммерсанта»** 1991 года под MS-DOS (*Rada Ltd.*), то наверняка помнишь этот азарт: дни летят в реальном времени, нужно успевать крутиться с нефтью, кредитами, налогами, сомнительными звонками и не загреметь в суд или в больницу с воспалением лёгких.
 
-### Ключевые возможности
+Я обожал эту игру в детстве и решил сделать её современное переосмысление для браузера. **КОММЕРСАНТЪ 202X** сохраняет ту самую атмосферу псевдографического DOS-терминала и иронию оригинала, но переносит действие в наши дни — с **Биткоином, Эфириумом, мемкоинами, акциями NVIDIA, Tesla, Apple, S&P 500, нефтью и золотом**, рыночными циклами, закрытыми инсайдерскими клубами и хакерскими атаками.
 
-- **9 торгуемых активов в 3 классах**
-  - **Криптовалюты:** Биткоин (`BTC`), Эфириум (`ETH`), ДогиКоин (`MEME`)
-  - **Акции:** NVIDIA (`NVDA`), Tesla (`TSLA`), Apple (`AAPL`), S&P 500 (`SPY`) — с квартальными дивидендами по дивидендным бумагам
-  - **Сырьё и металлы:** Нефть Brent (`OIL`), Золото (`XAU`)
-- **Смешанная рыночная модель**
-  - Сочетает фазовые циклы фондового и крипторынка, коррелированную стохастику (бета к рынку и криптоциклу) и событийные шоки с графиками-спарклайнами.
-- **Банковская система**
-  - Вклады до востребования и срочные депозиты (повышенный процент, штраф за досрочное закрытие).
-  - Кредиты со сроком погашения, пенями за просрочку и **судебной ликвидацией имущества** при дефолте.
-- **Налоги, недвижимость, защита и инсайды**
-  - Налоговые начисления со сроками уплаты, штрафами и блокировкой счетов за неуплату.
-  - Недвижимость (арендный доход и статус) и транспорт (престиж и защита от случайных рисков).
-  - Аппаратный холодный кошелёк для защиты криптоактивов от взлома.
-  - Закрытый клуб с инсайдерскими наводками и случайные события с выбором действий.
-- **Атмосфера ретро-терминала**
-  - **Два языка (RU / EN)** с мгновенным переключением и сохранением выбора.
-  - **3 ретро-темы:** классический DOS (`DOS`), зелёный ЭЛТ-монитор (`CRT`) и янтарный терминал (`AMB`).
-  - **Горячие клавиши:** `Space` (пауза/пуск), `1`–`5` (разделы: Рынок, Банк, Имущество, Клуб, Налоги), `1`–`9` (выбор ответа в событиях), `Esc` (закрыть окно).
-  - **Синтезатор на Web Audio API:** процедурные ретро-звуки сделок, событий и уведомлений без внешних аудиофайлов (с кнопкой отключения звука).
+### Играть онлайн
 
-### Архитектура
+👉 **[https://pg1337-dev.github.io/commersant/](https://pg1337-dev.github.io/commersant/)**
 
-Игровой движок полностью отделён от UI-слоя React и покрыт модульными тестами:
+Ничего скачивать и устанавливать не нужно — игра работает прямо в браузере (и на ПК, и на телефоне), прогресс сохраняется автоматически.
 
-- **`src/engine/`** — чистое ядро симуляции на TypeScript (`constants.ts`, `assets.ts`, `market.ts`, `bank.ts`, `events.ts`, `simulation.ts`, `utils.ts`, `types.ts`) и тесты (`engine.test.ts` на Vitest).
+### Что внутри
+
+- **9 активов в 3 классах:** Крипта (`BTC`, `ETH`, `MEME`), Акции (`NVDA`, `TSLA`, `AAPL`, `SPY` с квартальными дивидендами) и Сырьё (`OIL` Нефть и `XAU` Золото как защитный актив в кризис).
+- **Живой рынок:** сменяющиеся фазы экономики и криптоциклов, коррелированные колебания, новостные шоки и мини-графики (sparklines).
+- **Классическая механика выживания:**
+  - **Банк:** вклад до востребования с ежемесячной капитализацией %, срочные вклады на 90/180 дней и кредиты — просрочка более 5 дней приводит к суду и описи имущества.
+  - **Налоги:** квартальный налог на прибыль и имущество с плавающей ставкой, штрафами и заморозкой биржи.
+  - **Быт и безопасность:** недвижимость (аренда и защита от больницы), авто (доступ в Закрытый клуб и VIP-ложу), холодный кошелёк от взломов криптобиржи.
+  - **Сатирические события:** твиты миллиардеров, звонки с «серым» BTC со скидкой, сомнительные ИИ-блокчейн стартапы, внезапное наследство и инсайды за 5–10 дней до новостей.
+- **Полное DOS-управление с клавиатуры и мобильная версия:**
+  - Можно играть вообще без мыши (`↑`/`↓` + `Enter`, `1`–`5`, `Space`, `-`/`+`, **`F1`** — полная справка по клавишам; работает на любой раскладке RU/EN).
+  - **6 скоростей:** `⏸`, `0.25x`, `0.5x`, `1x`, `2x`, `4x` — можно играть неспешно или на максималках.
+  - **3 ретро-темы (`DOS`, `CRT`, `AMB`)**, переключение **RU / EN**, ретро-звуки на Web Audio API и удобная адаптация под телефон.
+
+### Архитектура и локальный запуск
+
+Стек: **React 19, TypeScript, Vite, Vitest**. Игровой движок полностью отделён от UI и покрыт тестами:
+
+- **`src/engine/`** — чистое ядро симуляции (`constants.ts`, `assets.ts`, `market.ts`, `bank.ts`, `events.ts`, `simulation.ts`, `utils.ts`, `types.ts`) и тесты (`engine.test.ts`).
 - **`src/infra/`** — версионированное хранилище `localStorage` с миграцией сейвов (`storage.ts`, `storage.test.ts`).
-- **`src/i18n/`** — строго типизированные словари локализации (`ru.ts`, `en.ts`, `types.ts`, `index.ts`) и автотест перевода (`i18n.test.ts`).
-- **`src/audio/`** — ретро-синтезатор на базе Web Audio API (`retroSound.ts`).
-- **`src/ui/`** — интерфейс терминала на React 19, хук `useGameSession`, переиспользуемый `Modal`, компоненты таблиц/спарклайнов и CSS-темы (`terminal.css`).
-
-### Локальный запуск и тестирование
-
-Требуется **Node.js 20+** (рекомендуется Node 22).
+- **`src/i18n/`** — строго типизированные словари `RU / EN` и автотест перевода (`i18n.test.ts`).
+- **`src/audio/`** — ретро-синтезатор на Web Audio API (`retroSound.ts`).
+- **`src/ui/`** — интерфейс терминала на React 19, хук `useGameSession`, компоненты и CSS-темы.
 
 ```bash
-# Установка зависимостей
 npm install
-
-# Запуск локального dev-сервера
-npm run dev
-
-# Запуск модульных тестов (Vitest)
-npm test
-
-# Проверка типов и сборка production-бандла в ./dist
-npm run build
+npm run dev     # локальный запуск
+npm test        # прогон тестов (Vitest)
+npm run build   # проверка типов и сборка в ./dist
 ```
 
-### Деплой на GitHub Pages
+### Контрибьюции
 
-В репозитории настроен GitHub Actions workflow [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml), который при каждом пуше в ветку `main` (или вручную через `workflow_dispatch`) выполняет `npm ci`, `npm test`, `npm run build` и публикует `./dist` на GitHub Pages.
+**Любые контрибьюции горячо приветствуются!** Нашли баг, дырку в балансе, придумали классное сатирическое событие, новый актив, достижения или улучшение интерфейса — смело открывайте Issue или присылайте Pull Request. Буду рад развивать проект вместе!
 
-Для активации на GitHub:
-1. Откройте **Settings → Pages** в настройках репозитория.
-2. В разделе **Build and deployment → Source** выберите **GitHub Actions**.
-3. Сделайте push в `main` (или запустите workflow вручную во вкладке **Actions**).
+### Поддержать автора
+
+Если игра вам понравилась и напомнила о старых добрых временах MS-DOS — вы можете угостить меня кофе ☕:
+
+👉 **[https://buymeacoffee.com/gpvspbn](https://buymeacoffee.com/gpvspbn)**
