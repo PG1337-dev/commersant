@@ -1,24 +1,31 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ASSET_LIST } from '../../engine/assets';
-import type { AssetCategory, AssetId, GameState } from '../../engine/types';
+import type { AssetId, GameState } from '../../engine/types';
 import { formatPrice, formatQty } from '../../engine/utils';
 import { getDict, type Locale } from '../../i18n';
+import type { MarketFilter } from '../hooks/useGameSession';
 import { Sparkline } from './Sparkline';
 
 interface MarketTableProps {
   state: GameState;
   locale: Locale;
+  filter: MarketFilter;
+  selectedIdx: number;
+  onFilterChange: (filter: MarketFilter) => void;
+  onHoverIdx: (idx: number) => void;
   onSelectAsset: (id: AssetId) => void;
 }
 
 export const MarketTable: React.FC<MarketTableProps> = ({
   state,
   locale,
+  filter,
+  selectedIdx,
+  onFilterChange,
+  onHoverIdx,
   onSelectAsset,
 }) => {
-  const [filter, setFilter] = useState<'all' | AssetCategory>('all');
   const d = getDict(locale);
-
   const visible = ASSET_LIST.filter((a) => filter === 'all' || a.category === filter);
 
   return (
@@ -29,8 +36,10 @@ export const MarketTable: React.FC<MarketTableProps> = ({
           {(['all', 'crypto', 'stock', 'commodity'] as const).map((cat) => (
             <button
               key={cat}
+              type="button"
+              aria-pressed={filter === cat}
               className={`dos-btn ${filter === cat ? 'active' : ''}`}
-              onClick={() => setFilter(cat)}
+              onClick={() => onFilterChange(cat)}
             >
               {cat === 'all'
                 ? d.filterAll
@@ -72,8 +81,9 @@ export const MarketTable: React.FC<MarketTableProps> = ({
             </tr>
           </thead>
           <tbody>
-            {visible.map((cfg) => {
+            {visible.map((cfg, idx) => {
               const asset = state.assets[cfg.id];
+              const isSelected = idx === selectedIdx;
               const deltaPct =
                 asset.prevPrice > 0
                   ? ((asset.price - asset.prevPrice) / asset.prevPrice) * 100
@@ -89,7 +99,10 @@ export const MarketTable: React.FC<MarketTableProps> = ({
                   key={cfg.id}
                   tabIndex={0}
                   role="button"
+                  aria-selected={isSelected}
                   aria-label={`${cfg.id} ${d.assets[cfg.id].name}`}
+                  className={isSelected ? 'selected-row' : undefined}
+                  onMouseEnter={() => onHoverIdx(idx)}
                   onClick={() => onSelectAsset(cfg.id)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -101,6 +114,7 @@ export const MarketTable: React.FC<MarketTableProps> = ({
                   <td>
                     <div className="ticker-cell">
                       <span>
+                        <span className="cursor-arrow">{isSelected ? '▶ ' : '  '}</span>
                         <span className="ticker-symbol">{cfg.id}</span>
                         <span className="cat-tag">{d.categories[cfg.category]}</span>
                       </span>

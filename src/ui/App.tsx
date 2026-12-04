@@ -30,6 +30,7 @@ import { getDict } from '../i18n';
 import { BankModal } from './components/BankModal';
 import { ClubModal } from './components/ClubModal';
 import { EventModal } from './components/EventModal';
+import { HelpModal } from './components/HelpModal';
 import { MarketTable } from './components/MarketTable';
 import { Modal } from './components/Modal';
 import { NewsFeed } from './components/NewsFeed';
@@ -57,6 +58,10 @@ export const App: React.FC = () => {
     dialog,
     setDialog,
     highScore,
+    filter,
+    setFilter,
+    selectedIdx,
+    setSelectedIdx,
     mutate,
     handleRestart,
   } = useGameSession();
@@ -185,6 +190,10 @@ export const App: React.FC = () => {
         <MarketTable
           state={state}
           locale={locale}
+          filter={filter}
+          selectedIdx={selectedIdx}
+          onFilterChange={setFilter}
+          onHoverIdx={setSelectedIdx}
           onSelectAsset={(assetId) => setDialog({ type: 'trade', assetId })}
         />
         <div className="right-column">
@@ -226,6 +235,13 @@ export const App: React.FC = () => {
         >
           <span className="hotkey-key">5</span> {d.navTaxes}
           {state.tax.unpaidTax > 0 && <span className="badge-dot">!</span>}
+        </button>
+        <button
+          type="button"
+          className="hotkey-btn"
+          onClick={() => setDialog({ type: 'help' })}
+        >
+          <span className="hotkey-key">F1</span> {d.navHelp}
         </button>
         <button
           type="button"
@@ -294,6 +310,10 @@ export const App: React.FC = () => {
           onPayTaxes={() => mutate((draft) => payTaxes(draft))}
           onClose={() => setDialog(null)}
         />
+      )}
+
+      {dialog?.type === 'help' && (
+        <HelpModal locale={locale} onClose={() => setDialog(null)} />
       )}
 
       {dialog?.type === 'confirmReset' && (

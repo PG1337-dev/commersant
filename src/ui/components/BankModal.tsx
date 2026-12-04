@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getLoanRate, getMaxLoanLimit } from '../../engine/bank';
 import type { GameState } from '../../engine/types';
 import { formatGameDate, formatMoney } from '../../engine/utils';
@@ -43,6 +43,40 @@ export const BankModal: React.FC<BankModalProps> = ({
     const err = fn();
     setMsg(err ? { text: err, isErr: true } : { text: okText, isErr: false });
   };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+
+      if (e.code === 'KeyD') {
+        e.preventDefault();
+        run(() => onDepositDemand(Number(demandAmt)), d.okDeposit);
+      } else if (e.code === 'KeyW') {
+        e.preventDefault();
+        run(() => onWithdrawDemand(Number(demandAmt)), d.okWithdraw);
+      } else if (e.code === 'KeyA' && totalDemandWithInterest > 0.0001) {
+        e.preventDefault();
+        run(() => onWithdrawAllDemand(), d.okWithdrawAll);
+      } else if (e.code === 'KeyQ') {
+        e.preventDefault();
+        run(() => onOpenTermDeposit(Number(termAmt), 90), d.okTermOpen(90));
+      } else if (e.code === 'KeyE') {
+        e.preventDefault();
+        run(() => onOpenTermDeposit(Number(termAmt), 180), d.okTermOpen(180));
+      } else if (e.code === 'KeyL' && loanLimit >= 1000) {
+        e.preventDefault();
+        run(() => onTakeLoan(Number(loanAmt), 90), d.okLoanTaken(90));
+      } else if (e.code === 'KeyR' && state.bank.loans.length > 0) {
+        e.preventDefault();
+        const firstLoan = state.bank.loans[0];
+        run(() => onRepayLoan(firstLoan.id), d.okLoanRepaid);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -90,23 +124,26 @@ export const BankModal: React.FC<BankModalProps> = ({
                 onChange={(e) => setDemandAmt(e.target.value)}
               />
               <button
+                type="button"
                 className="dos-btn primary"
                 onClick={() => run(() => onDepositDemand(Number(demandAmt)), d.okDeposit)}
               >
-                {d.depositBtn}
+                [D] {d.depositBtn}
               </button>
               <button
+                type="button"
                 className="dos-btn"
                 onClick={() => run(() => onWithdrawDemand(Number(demandAmt)), d.okWithdraw)}
               >
-                {d.withdrawBtn}
+                [W] {d.withdrawBtn}
               </button>
               <button
+                type="button"
                 className="dos-btn"
                 disabled={totalDemandWithInterest <= 0.0001}
                 onClick={() => run(() => onWithdrawAllDemand(), d.okWithdrawAll)}
               >
-                {d.withdrawAllBtn}
+                [A] {d.withdrawAllBtn}
               </button>
             </div>
           </div>

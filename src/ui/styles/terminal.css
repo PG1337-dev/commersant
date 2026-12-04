@@ -300,6 +300,47 @@ body,
   background: var(--bg-hover);
 }
 
+.market-table tbody tr.selected-row {
+  background: var(--accent-bg);
+  outline: 1px solid var(--border);
+}
+
+.cursor-arrow {
+  color: var(--accent);
+  font-weight: 800;
+  white-space: pre;
+}
+
+.help-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--border-dim);
+}
+
+.kbd-key {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  padding: 1px 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.help-desc {
+  text-align: right;
+  color: var(--text);
+}
+
 .ticker-cell {
   display: flex;
   flex-direction: column;

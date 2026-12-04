@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ASSET_MAP } from '../../engine/assets';
 import { TRADE_FEE_RATE } from '../../engine/simulation';
 import type { AssetId, GameState } from '../../engine/types';
@@ -28,6 +28,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   const asset = state.assets[assetId];
   const [qtyStr, setQtyStr] = useState<string>('');
   const [msg, setMsg] = useState<{ text: string; isErr: boolean } | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const maxBuyQty =
     asset.price > 0
@@ -56,6 +57,42 @@ export const TradeModal: React.FC<TradeModalProps> = ({
       setQtyStr('');
     }
   };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+
+      if (e.code === 'Digit1' && state.cash >= 1) {
+        e.preventDefault();
+        execBuy(maxBuyQty * 0.1);
+      } else if (e.code === 'Digit2' && state.cash >= 1) {
+        e.preventDefault();
+        execBuy(maxBuyQty * 0.25);
+      } else if (e.code === 'Digit3' && state.cash >= 1) {
+        e.preventDefault();
+        execBuy(maxBuyQty * 0.5);
+      } else if (e.code === 'Digit4' && state.cash >= 1) {
+        e.preventDefault();
+        execBuy(maxBuyQty);
+      } else if (e.code === 'Digit5' && asset.quantity > 0) {
+        e.preventDefault();
+        execSell(asset.quantity * 0.25);
+      } else if (e.code === 'Digit6' && asset.quantity > 0) {
+        e.preventDefault();
+        execSell(asset.quantity * 0.5);
+      } else if (e.code === 'Digit7' && asset.quantity > 0) {
+        e.preventDefault();
+        execSell(asset.quantity);
+      } else if (e.code === 'KeyI') {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -122,31 +159,35 @@ export const TradeModal: React.FC<TradeModalProps> = ({
           <div className="modal-section">
             <h4>{d.quickBuyHeader(formatMoney(state.cash), (TRADE_FEE_RATE * 100).toFixed(2))}</h4>
             <div className="input-row">
-              {[0.1, 0.25, 0.5, 1].map((frac) => (
+              {[0.1, 0.25, 0.5, 1].map((frac, idx) => (
                 <button
                   key={frac}
+                  type="button"
                   className="dos-btn primary"
                   disabled={state.cash < 1}
                   onClick={() => execBuy(maxBuyQty * frac)}
                 >
-                  {frac === 1 ? d.buyAll : d.buyPct(frac * 100)}
+                  [{idx + 1}] {frac === 1 ? d.buyAll : d.buyPct(frac * 100)}
                 </button>
               ))}
             </div>
             <div className="input-row">
               <input
+                ref={inputRef}
                 type="number"
                 step="any"
                 min="0"
+                aria-label={d.exactQtyPlaceholder}
                 className="dos-input"
-                placeholder={d.exactQtyPlaceholder}
+                placeholder={`[I] ${d.exactQtyPlaceholder}`}
                 value={qtyStr}
                 onChange={(e) => setQtyStr(e.target.value)}
               />
-              <button className="dos-btn" onClick={() => execBuy(Number(qtyStr))}>
+              <button type="button" className="dos-btn" onClick={() => execBuy(Number(qtyStr))}>
                 {d.buyQtyBtn}
               </button>
               <button
+                type="button"
                 className="dos-btn danger"
                 disabled={asset.quantity <= 0}
                 onClick={() => execSell(Number(qtyStr))}
@@ -159,14 +200,15 @@ export const TradeModal: React.FC<TradeModalProps> = ({
           <div className="modal-section">
             <h4>{d.quickSellHeader}</h4>
             <div className="input-row">
-              {[0.25, 0.5, 1].map((frac) => (
+              {[0.25, 0.5, 1].map((frac, idx) => (
                 <button
                   key={frac}
+                  type="button"
                   className="dos-btn danger"
                   disabled={asset.quantity <= 0}
                   onClick={() => execSell(asset.quantity * frac)}
                 >
-                  {frac === 1 ? d.sellAll : d.sellPct(frac * 100)}
+                  [{idx + 5}] {frac === 1 ? d.sellAll : d.sellPct(frac * 100)}
                 </button>
               ))}
             </div>

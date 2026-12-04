@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { retroSound } from '../../audio/retroSound';
+import { ASSET_LIST } from '../../engine/assets';
 import { resolveEventChoice } from '../../engine/events';
 import { createInitialState, stepDay } from '../../engine/simulation';
-import type { AssetId, GameSpeed, GameState, ThemeId } from '../../engine/types';
+import type {
+  AssetCategory,
+  AssetId,
+  GameSpeed,
+  GameState,
+  ThemeId,
+} from '../../engine/types';
 import { getActiveLocale, loadLocale, setActiveLocale, type Locale } from '../../i18n';
 import {
   clearSave,
@@ -22,7 +29,14 @@ export type OpenDialog =
   | { type: 'property' }
   | { type: 'club' }
   | { type: 'tax' }
+  | { type: 'help' }
   | { type: 'confirmReset' };
+
+export type MarketFilter = 'all' | AssetCategory;
+
+const FILTERS: MarketFilter[] = ['all', 'crypto', 'stock', 'commodity'];
+const SPEEDS: GameSpeed[] = [0, 1, 2, 4];
+const THEMES: ThemeId[] = ['dos', 'green', 'amber'];
 
 const SPEED_MS: Record<Exclude<GameSpeed, 0>, number> = {
   1: 2200,
@@ -31,20 +45,39 @@ const SPEED_MS: Record<Exclude<GameSpeed, 0>, number> = {
 };
 
 export function useGameSession() {
-  // Load locale first so initial state news uses persisted locale
   const [locale, setLocale] = useState<Locale>(() => loadLocale());
   const [state, setState] = useState<GameState>(() => loadGame() ?? createInitialState());
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const [theme, setTheme] = useState<ThemeId>(() => loadTheme());
   const [muted, setMuted] = useState<boolean>(() => loadMuted());
   const [highScore, setHighScore] = useState<number>(() => loadHighScore());
+  const [filter, setFilter] = useState<MarketFilter>('all');
+  const [selectedIdx, setSelectedIdx] = useState<number>(0);
 
   const stateRef = useRef(state);
+  const dialogRef = useRef(dialog);
+  const filterRef = useRef(filter);
+  const selectedIdxRef = useRef(selectedIdx);
+
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+  useEffect(() => {
+    dialogRef.current = dialog;
+  }, [dialog]);
+  useEffect(() => {
+    filterRef.current = filter;
+  }, [filter]);
+  useEffect(() => {
+    selectedIdxRef.current = selectedIdx;
+  }, [selectedIdx]);
 
-  // Sync locale to document & i18n module
+  // Clamp selectedIdx when filter changes
+  useEffect(() => {
+    const visible = ASSET_LIST.filter((a) => filter === 'all' || a.category === filter);
+    setSelectedIdx((idx) => Math.min(idx, Math.max(0, visible.length - 1)));
+  }, [filter]);
+
   useEffect(() => {
     setActiveLocale(locale);
     document.documentElement.lang = locale;
@@ -64,7 +97,6 @@ export function useGameSession() {
     saveMuted(muted);
   }, [muted]);
 
-  // Persist on tab hide / unload so throttled ticks never lose progress
   useEffect(() => {
     const flushSave = () => saveGame(stateRef.current);
     const onVisChange = () => {
@@ -97,7 +129,16 @@ export function useGameSession() {
     []
   );
 
-  // Real-time game loop (auto-paused when any dialog or event modal is open)
+  const handleRestart = useCallback(() => {
+    setActiveLocale(getActiveLocale());
+    clearSave();
+    const fresh = createInitialState();
+    setDialog(null);
+    stateRef.current = fresh;
+    setState(fresh);
+    saveGame(fresh);
+  }, []);
+
   const isPaused =
     state.speed === 0 || state.gameOver || state.activeModal !== null || dialog !== null;
 
@@ -112,22 +153,41 @@ export function useGameSession() {
     return () => window.clearInterval(timer);
   }, [isPaused, state.speed, mutate]);
 
-  // Global DOS hotkeys
+  // Full layout-independent DOS keyboard navigation (uses e.code so RU/EN layouts both work)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
-        if (e.key === 'Escape') setDialog(null);
+        if (e.code === 'Escape') {
+          e.preventDefault();
+          target.blur();
+          setDialog(null);
+        }
         return;
       }
 
-      if (stateRef.current.gameOver) return;
+      // 1. Game Over modal
+      if (stateRef.current.gameOver) {
+        if (e.code === 'Enter') {
+          e.preventDefault();
+          handleRestart();
+        }
+        return;
+      }
 
+      // 2. Blocking Event Modal (1-9 or Enter for primary choice)
       const active = stateRef.current.activeModal;
       if (active) {
-        if (e.key >= '1' && e.key <= '9') {
-          const idx = Number(e.key) - 1;
-          if (idx < active.choices.length) {
+        if (e.code === 'Enter' && active.choices.length > 0) {
+          e.preventDefault();
+          mutate((draft) => resolveEventChoice(draft, active.choices[0].id));
+          return;
+        }
+        if (e.code.startsWith('Digit')) {
+          const idx = Number(e.code.replace('Digit', '')) - 1;
+          if (idx >= 0 && idx < active.choices.length) {
             e.preventDefault();
             mutate((draft) => resolveEventChoice(draft, active.choices[idx].id));
           }
@@ -135,38 +195,137 @@ export function useGameSession() {
         return;
       }
 
-      if (e.key === 'Escape') {
-        setDialog(null);
-      } else if (e.key === ' ') {
+      const curDialog = dialogRef.current;
+
+      // 3. F1 toggles Help from anywhere
+      if (e.code === 'F1') {
         e.preventDefault();
-        mutate((draft) => {
-          draft.speed = draft.speed === 0 ? 1 : 0;
-        });
-      } else if (e.key === '1') {
-        setDialog(null);
-      } else if (e.key === '2') {
-        setDialog({ type: 'bank' });
-      } else if (e.key === '3') {
-        setDialog({ type: 'property' });
-      } else if (e.key === '4') {
-        setDialog({ type: 'club' });
-      } else if (e.key === '5') {
-        setDialog({ type: 'tax' });
+        setDialog((prev) => (prev?.type === 'help' ? null : { type: 'help' }));
+        return;
+      }
+
+      // 4. Escape closes any open dialog
+      if (e.code === 'Escape') {
+        if (curDialog !== null) {
+          e.preventDefault();
+          setDialog(null);
+        }
+        return;
+      }
+
+      // 5. Confirm Reset dialog
+      if (curDialog?.type === 'confirmReset') {
+        if (e.code === 'Enter') {
+          e.preventDefault();
+          handleRestart();
+        }
+        return;
+      }
+
+      // 6. Help dialog
+      if (curDialog?.type === 'help') {
+        if (e.code === 'KeyH' || e.code === 'Slash') {
+          e.preventDefault();
+          setDialog(null);
+        }
+        return;
+      }
+
+      // If another dialog (trade/bank/property/club/tax) is open, let its own handler handle keys
+      if (curDialog !== null) return;
+
+      // 7. Main Market Terminal controls
+      const visibleAssets = ASSET_LIST.filter(
+        (a) => filterRef.current === 'all' || a.category === filterRef.current
+      );
+
+      switch (e.code) {
+        case 'ArrowUp':
+        case 'KeyW':
+        case 'KeyK':
+          e.preventDefault();
+          setSelectedIdx((idx) => (idx <= 0 ? Math.max(0, visibleAssets.length - 1) : idx - 1));
+          break;
+        case 'ArrowDown':
+        case 'KeyS':
+        case 'KeyJ':
+          e.preventDefault();
+          setSelectedIdx((idx) => (idx >= visibleAssets.length - 1 ? 0 : idx + 1));
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          setFilter((f) => FILTERS[(FILTERS.indexOf(f) - 1 + FILTERS.length) % FILTERS.length]);
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          setFilter((f) => FILTERS[(FILTERS.indexOf(f) + 1) % FILTERS.length]);
+          break;
+        case 'Enter': {
+          const picked = visibleAssets[selectedIdxRef.current];
+          if (picked) {
+            e.preventDefault();
+            setDialog({ type: 'trade', assetId: picked.id });
+          }
+          break;
+        }
+        case 'Space':
+          e.preventDefault();
+          mutate((draft) => {
+            draft.speed = draft.speed === 0 ? 1 : 0;
+          });
+          break;
+        case 'Equal':
+        case 'BracketRight':
+          e.preventDefault();
+          mutate((draft) => {
+            const idx = SPEEDS.indexOf(draft.speed);
+            draft.speed = SPEEDS[Math.min(SPEEDS.length - 1, idx + 1)];
+          });
+          break;
+        case 'Minus':
+        case 'BracketLeft':
+          e.preventDefault();
+          mutate((draft) => {
+            const idx = SPEEDS.indexOf(draft.speed);
+            draft.speed = SPEEDS[Math.max(0, idx - 1)];
+          });
+          break;
+        case 'Digit1':
+          setDialog(null);
+          break;
+        case 'Digit2':
+          setDialog({ type: 'bank' });
+          break;
+        case 'Digit3':
+          setDialog({ type: 'property' });
+          break;
+        case 'Digit4':
+          setDialog({ type: 'club' });
+          break;
+        case 'Digit5':
+          setDialog({ type: 'tax' });
+          break;
+        case 'KeyT':
+          setTheme((t) => THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]);
+          break;
+        case 'KeyM':
+          setMuted((m) => !m);
+          break;
+        case 'KeyL':
+          setLocale((l) => (l === 'ru' ? 'en' : 'ru'));
+          break;
+        case 'KeyH':
+        case 'Slash':
+          e.preventDefault();
+          setDialog({ type: 'help' });
+          break;
+        default:
+          break;
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mutate]);
-
-  const handleRestart = useCallback(() => {
-    setActiveLocale(getActiveLocale());
-    clearSave();
-    const fresh = createInitialState();
-    setDialog(null);
-    stateRef.current = fresh;
-    setState(fresh);
-    saveGame(fresh);
-  }, []);
+  }, [mutate, handleRestart]);
 
   return {
     state,
@@ -179,6 +338,10 @@ export function useGameSession() {
     dialog,
     setDialog,
     highScore,
+    filter,
+    setFilter,
+    selectedIdx,
+    setSelectedIdx,
     mutate,
     handleRestart,
   };

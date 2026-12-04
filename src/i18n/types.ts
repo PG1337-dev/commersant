@@ -84,6 +84,17 @@ export interface Dictionary {
   navProperty: string;
   navClub: string;
   navTaxes: string;
+  navHelp: string;
+
+  // Help modal (DOS keymap)
+  helpHeader: string;
+  helpNoteLayout: string;
+  helpSecGlobal: string;
+  helpSecMarket: string;
+  helpSecModals: string;
+  helpRowsGlobal: Array<{ keys: string; desc: string }>;
+  helpRowsMarket: Array<{ keys: string; desc: string }>;
+  helpRowsModals: Array<{ keys: string; desc: string }>;
 
   // Common modal
   closeEsc: string;

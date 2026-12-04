@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { VEHICLE_MAP } from '../../engine/assets';
 import type { GameState } from '../../engine/types';
 import { formatMoney } from '../../engine/utils';
@@ -26,6 +26,21 @@ export const ClubModal: React.FC<ClubModalProps> = ({
     const err = onBuyInsider(tier);
     setMsg(err ? { text: err, isErr: true } : { text: d.insiderBoughtOk, isErr: false });
   };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.code === 'Digit1' && cooldown === 0 && veh.clubTier >= 1 && state.cash >= 2500) {
+        e.preventDefault();
+        run('standard');
+      } else if (e.code === 'Digit2' && cooldown === 0 && veh.clubTier >= 2 && state.cash >= 7500) {
+        e.preventDefault();
+        run('vip');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -60,11 +75,12 @@ export const ClubModal: React.FC<ClubModalProps> = ({
                 <div style={{ fontSize: 11, color: 'var(--text-dim)' }}>{d.clubMainDesc}</div>
               </div>
               <button
+                type="button"
                 className="dos-btn primary"
                 disabled={cooldown > 0 || veh.clubTier < 1 || state.cash < 2500}
                 onClick={() => run('standard')}
               >
-                {veh.clubTier < 1 ? d.needBusinessBtn : d.buyForBtn('$2,500')}
+                [1] {veh.clubTier < 1 ? d.needBusinessBtn : d.buyForBtn('$2,500')}
               </button>
             </div>
           </div>
@@ -77,11 +93,12 @@ export const ClubModal: React.FC<ClubModalProps> = ({
                 <div style={{ fontSize: 11, color: 'var(--text-dim)' }}>{d.clubVipDesc}</div>
               </div>
               <button
+                type="button"
                 className="dos-btn primary"
                 disabled={cooldown > 0 || veh.clubTier < 2 || state.cash < 7500}
                 onClick={() => run('vip')}
               >
-                {veh.clubTier < 2 ? d.needSupercarBtn : d.buyForBtn('$7,500')}
+                [2] {veh.clubTier < 2 ? d.needSupercarBtn : d.buyForBtn('$7,500')}
               </button>
             </div>
           </div>

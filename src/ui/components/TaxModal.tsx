@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { GameState } from '../../engine/types';
 import { formatGameDate, formatMoney } from '../../engine/utils';
 import { getDict, type Locale } from '../../i18n';
@@ -23,6 +23,22 @@ export const TaxModal: React.FC<TaxModalProps> = ({
     const err = onPayTaxes();
     setMsg(err ? { text: err, isErr: true } : { text: d.taxesPaidOk, isErr: false });
   };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (
+        (e.code === 'Enter' || e.code === 'KeyP') &&
+        state.tax.unpaidTax > 0 &&
+        state.cash >= state.tax.unpaidTax
+      ) {
+        e.preventDefault();
+        handlePay();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -71,11 +87,12 @@ export const TaxModal: React.FC<TaxModalProps> = ({
 
           <div className="input-row">
             <button
+              type="button"
               className="dos-btn primary"
               disabled={state.tax.unpaidTax <= 0 || state.cash < state.tax.unpaidTax}
               onClick={handlePay}
             >
-              {d.payTaxesBtn(formatMoney(state.tax.unpaidTax))}
+              [P] {d.payTaxesBtn(formatMoney(state.tax.unpaidTax))}
             </button>
           </div>
 
