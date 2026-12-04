@@ -4,7 +4,9 @@
 
 > A modern 202X reimagining of the cult 1991 MS-DOS economic simulator **«Коммерсантъ»** (Rada Ltd.) — rebuilt as a retro-terminal financial strategy game in React, TypeScript, and Vite.
 
-**Live Demo:** https://pg1337-dev.github.io/commersant/
+> **▶ Play Online / Играть онлайн (GitHub Pages):** **[https://pg1337-dev.github.io/commersant/](https://pg1337-dev.github.io/commersant/)**
+>
+> Works directly in your browser — no installation or backend required! / Работает прямо в браузере, установка не нужна!
 
 ---
 
@@ -49,25 +51,30 @@ The project keeps simulation logic completely decoupled from React rendering:
 ```text
 src/
 ├── engine/          # Pure TypeScript simulation core (zero React/DOM dependencies)
-│   ├── types.ts     # Domain models (GameState, assets, bank, tax, events)
+│   ├── constants.ts # Centralized game balance & economic parameters
+│   ├── types.ts     # Domain models & discriminated union event payloads
 │   ├── assets.ts    # 9 assets, properties, and vehicles configuration
 │   ├── market.ts    # Cycle + stochastic + event-driven price model
-│   ├── bank.ts      # Demand/term deposits, loans, and court liquidation
+│   ├── bank.ts      # Demand/term deposits, loans, and partial court liquidation
 │   ├── events.ts    # Random market/life events and choice resolution
-│   ├── simulation.ts# Day tick, trading, taxes, property, cold wallet, insiders
-│   ├── storage.ts   # localStorage persistence (save state, theme, high score)
-│   ├── utils.ts     # Net worth, ranks, date & currency formatting
-│   └── engine.test.ts # Vitest unit test suite covering core mechanics
+│   ├── simulation.ts# Day tick, trading (0.15% fee), taxes, property, cold wallet, insiders
+│   ├── utils.ts     # Net worth, ranks, modal queue, date & currency formatting
+│   └── engine.test.ts # Vitest unit test suite covering core mechanics & edge cases
+├── infra/
+│   ├── storage.ts   # Versioned localStorage persistence & save migration pipeline
+│   └── storage.test.ts
 ├── i18n/            # Strongly typed RU/EN localization dictionaries
 │   ├── types.ts
 │   ├── ru.ts
 │   ├── en.ts
-│   └── index.ts
+│   ├── index.ts
+│   └── i18n.test.ts # Automated 200-day EN zero-Cyrillic regression test
 ├── audio/
 │   └── retroSound.ts # Web Audio API retro synthesizer
 └── ui/              # React 19 terminal interface & CSS theme tokens
     ├── App.tsx
-    ├── components/  # MarketTable, PortfolioPanel, NewsFeed, Sparkline, modals
+    ├── hooks/       # useGameSession (game loop, hotkeys, throttled autosave)
+    ├── components/  # MarketTable, PortfolioPanel, NewsFeed, Sparkline, Modal, modals
     └── styles/
         └── terminal.css
 ```
@@ -103,15 +110,13 @@ To enable it on GitHub:
 
 ## Русский
 
+> **▶ Играть прямо в браузере:** **[https://pg1337-dev.github.io/commersant/](https://pg1337-dev.github.io/commersant/)**
+>
+> Игра уже задеплоена на GitHub Pages и готова к запуску — ничего скачивать и устанавливать не нужно, прогресс автоматически сохраняется в `localStorage` браузера.
+
 ### О проекте
 
 **КОММЕРСАНТЪ 202X** — это современное переосмысление культового экономического симулятора **«Коммерсантъ»** (Rada Ltd., 1991, MS-DOS) в реалиях 2020-х годов. Игра сохраняет дух и эстетику псевдографического DOS-терминала, перенося азарт выживания на рынке в эпоху криптовалют, бума ИИ-чипов, глобальных макрошоков, банковских кредитов, налоговых проверок и закрытых инсайдерских клубов.
-
-### Демо
-
-Игра работает полностью в браузере без бэкенда, прогресс автоматически сохраняется в `localStorage`:
-
-- **https://pg1337-dev.github.io/commersant/**
 
 ### Ключевые возможности
 
@@ -139,10 +144,11 @@ To enable it on GitHub:
 
 Игровой движок полностью отделён от UI-слоя React и покрыт модульными тестами:
 
-- **`src/engine/`** — чистое ядро симуляции на TypeScript (`assets.ts`, `market.ts`, `bank.ts`, `events.ts`, `simulation.ts`, `storage.ts`, `utils.ts`, `types.ts`) и тесты (`engine.test.ts` на Vitest).
-- **`src/i18n/`** — строго типизированные словари локализации (`ru.ts`, `en.ts`, `types.ts`, `index.ts`).
+- **`src/engine/`** — чистое ядро симуляции на TypeScript (`constants.ts`, `assets.ts`, `market.ts`, `bank.ts`, `events.ts`, `simulation.ts`, `utils.ts`, `types.ts`) и тесты (`engine.test.ts` на Vitest).
+- **`src/infra/`** — версионированное хранилище `localStorage` с миграцией сейвов (`storage.ts`, `storage.test.ts`).
+- **`src/i18n/`** — строго типизированные словари локализации (`ru.ts`, `en.ts`, `types.ts`, `index.ts`) и автотест перевода (`i18n.test.ts`).
 - **`src/audio/`** — ретро-синтезатор на базе Web Audio API (`retroSound.ts`).
-- **`src/ui/`** — интерфейс терминала на React 19, компоненты таблиц/модалок/спарклайнов и CSS-темы (`terminal.css`).
+- **`src/ui/`** — интерфейс терминала на React 19, хук `useGameSession`, переиспользуемый `Modal`, компоненты таблиц/спарклайнов и CSS-темы (`terminal.css`).
 
 ### Локальный запуск и тестирование
 
